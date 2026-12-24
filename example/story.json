@@ -1,0 +1,32 @@
+{
+  "title": "The car needs work",
+  "pages": [
+    {"say": "Your car is sick. But it's only a little bit sick.", "emoji": "🚗"},
+    {"say": "It's safe to drive this week. The mechanic said so.", "emoji": "👍"},
+    {"say": "It needs new brakes. That's the only thing.", "emoji": "🔧"},
+    {
+      "say": "Three shops can do it. Who should fix it?",
+      "options": [
+        {"text": "Bea's Garage", "small": "$410", "emoji": "🐝", "pick": true, "then": "Bea it is. You just saved $150."},
+        {"text": "Quick Lane", "small": "$560", "emoji": "🏁", "then": "Quick Lane it is."},
+        {"text": "The dealer", "small": "$890", "emoji": "🏢", "then": "The dealer it is. They're the priciest, and that's allowed."}
+      ]
+    },
+    {
+      "say": "You're free two days next week. Which one?",
+      "options": [
+        {"text": "Wednesday", "emoji": "🐸", "then": "Wednesday. It takes about three hours."},
+        {"text": "Friday", "emoji": "🎉", "then": "Friday. It takes about three hours."}
+      ]
+    },
+    {
+      "say": "They want to sell you new wipers. Yours are fine.",
+      "emoji": "🌧️",
+      "options": [
+        {"text": "No thanks", "emoji": "🙅", "pick": true, "then": "No wipers. Good."},
+        {"text": "Okay, add them", "emoji": "☔", "then": "New wipers too, then."}
+      ]
+    }
+  ],
+  "end": "That's everything. Should I write the message to the shop?"
+}

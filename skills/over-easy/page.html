@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Over Easy</title>
+<style>
+:root{--ink:#3b2b3f;--yolk:#ffcb3d;--page:#fff3c9;--deep:#f7dc8a}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Bookman Old Style","Century Schoolbook","New Century Schoolbook",Georgia,serif;transition:background-color .5s;overflow-x:hidden}
+#book{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:20px 22px max(24px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
+#back{position:absolute;left:0;width:48px;height:48px;font-size:26px;background:none;border:0;border-radius:50%}
+#dots{display:flex;gap:9px}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--deep);transition:.3s}
+#dots i.on{background:var(--yolk);box-shadow:0 0 0 2px var(--ink)}
+main{align-self:center;justify-self:center;width:100%;max-width:760px;text-align:center;padding:12px 0}
+.emoji{font-size:clamp(76px,20vw,128px);line-height:1.1;margin:0 0 10px}
+main img{display:block;margin:0 auto 22px;max-width:100%;max-height:38dvh;border-radius:22px}
+h1{font-weight:400;font-size:clamp(31px,7.4vw,52px);line-height:1.28;margin:0 auto;max-width:17em;text-wrap:balance;outline:0}
+h1 span{display:block;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #7a4bb0;outline-offset:4px}
+#boxes{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:34px}
+.box{flex:1 1 170px;max-width:240px;min-height:132px;padding:16px 14px;border:0;border-radius:26px;background:#fff;box-shadow:0 6px 0 var(--deep);font-size:23px;line-height:1.2;transition:transform .15s,background-color .2s}
+.box:hover{transform:translateY(-4px)}
+.box span,.box small{display:block}
+.box .pic{font-size:42px;margin-bottom:6px}
+.box small{font-size:18px;margin-top:5px;opacity:.8}
+.box .mine{font-size:16px;font-style:italic;opacity:1}
+.box.on{background:var(--yolk);transform:scale(1.04)}
+footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:132px}
+/* the way forward is an egg: tap the yolk */
+#next{width:172px;height:124px;padding:0;border:0;background:#fff;border-radius:58% 42% 55% 45%/52% 58% 42% 48%;display:grid;place-items:center;transition:transform .2s}
+#next:hover{transform:scale(1.05) rotate(-2deg)}
+#next span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--yolk);font-size:20px;line-height:1.05}
+#unsure{background:none;border:0;min-height:48px;padding:8px 16px;font-size:19px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+[hidden]{display:none!important}
+.turn main{animation:turn .45s cubic-bezier(.2,.8,.3,1)}
+.turnback main{animation:turnback .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes turn{from{opacity:0;transform:translateX(70px) rotate(1.5deg)}}
+@keyframes turnback{from{opacity:0;transform:translateX(-70px) rotate(-1.5deg)}}
+@media (max-width:480px){#boxes{gap:12px;margin-top:26px}.box{flex-basis:100%;max-width:none;min-height:76px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left;padding:12px 18px}.box .pic{font-size:34px;margin:0;grid-row:span 3}.box>*:not(.pic){grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="book">
+  <header><button id="back" type="button" aria-label="Go back a page">←</button><div id="dots" aria-hidden="true"></div></header>
+  <main><div id="art"></div><h1 id="say" tabindex="-1"></h1><div id="boxes"></div></main>
+  <footer><button id="next" type="button"><span></span></button><button id="unsure" type="button">I don't know yet</button></footer>
+</div>
+<script>
+const story = /*STORY*/null;
+const COLOURS = [['#fff3c9', '#f3d98a'], ['#dcf1fb', '#a9d6ea'], ['#e0f5e2', '#aedbb4'], ['#ffe5da', '#f3bda6'], ['#efe5fb', '#cdb6e8']];
+const $ = id => document.getElementById(id);
+const picks = story.pages.map(() => undefined);          // undefined: not reached. null: "I don't know yet".
+let at = 0, reply = false, finished = false;
+const last = story.pages.length;
+
+document.title = story.title;
+$('dots').append(...Array.from({ length: last + 1 }, () => document.createElement('i')));
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text; if (cls) el.className = cls;
+  parent.append(el); return el;
+}
+
+function show(way) {
+  const page = story.pages[at], ending = at === last;
+  const asking = !ending && page.options && !reply;
+  const pick = picks[at], chosen = page?.options?.[pick];
+  const [paper, deep] = COLOURS[at % COLOURS.length];
+  document.documentElement.style.setProperty('--page', paper);
+  document.documentElement.style.setProperty('--deep', deep);
+  [...$('dots').children].forEach((d, i) => d.classList.toggle('on', i <= at));
+
+  $('art').replaceChildren();
+  const emoji = finished ? '💛' : ending ? '🍳' : reply ? (chosen?.emoji || '👍') : page.emoji;
+  if (!ending && !reply && page.image) Object.assign(add($('art'), 'img', ''), page.image);
+  else if (emoji) add($('art'), 'div', emoji, 'emoji').setAttribute('aria-hidden', 'true');
+
+  const words = finished ? (story.live ? 'Got it. You can close this now.' : 'Copied. Now paste it to your AI.')
+    : ending ? story.end
+    : reply ? (pick === null ? "That's okay. We'll leave that one for later." : chosen.then || `${chosen.text}. Okay.`)
+    : page.say;
+  $('say').replaceChildren();
+  words.split(/(?<=[.!?]) +(?=[A-Z0-9])/).forEach(line => { add($('say'), 'span', line); $('say').append(' '); });   // one sentence, one line
+
+  $('boxes').replaceChildren();
+  if (asking) page.options.forEach((o, i) => {
+    const box = add($('boxes'), 'button', '', 'box' + (pick === i ? ' on' : ''));
+    box.type = 'button';
+    if (o.emoji) add(box, 'span', o.emoji, 'pic').setAttribute('aria-hidden', 'true');
+    add(box, 'span', o.text);
+    if (o.small) add(box, 'small', o.small);
+    if (o.pick) add(box, 'small', "I'd pick this one", 'mine');
+    box.onclick = () => choose(i, box);
+  });
+  $('unsure').hidden = !asking;
+  $('next').hidden = asking || finished;
+  $('next').firstElementChild.textContent = !ending ? 'next' : story.live ? 'yes!' : 'copy it';
+  $('back').hidden = finished || (at === 0 && !reply);
+
+  const book = $('book');
+  book.className = ''; void book.offsetWidth; if (way) book.className = way;
+  scrollTo(0, 0); if (way) $('say').focus({ preventScroll: true });
+}
+
+function choose(i, box) {
+  picks[at] = i;
+  document.querySelectorAll('.box').forEach(b => { b.classList.toggle('on', b === box); b.disabled = true; });
+  setTimeout(() => { reply = true; show('turn'); }, 380);
+}
+
+async function finish() {
+  const asked = story.pages.flatMap((p, i) => p.options ? [{ p, pick: picks[i] ?? null }] : []);
+  if (story.live) {
+    try {
+      const r = await fetch(location.pathname, { method: 'POST', body: JSON.stringify(asked.map(a => a.pick)) });
+      if (r.ok) { finished = true; return show('turn'); }
+    } catch {}
+    story.live = false;                                   // nobody is listening any more, so offer to copy instead
+    story.end = "I lost the connection. Copy your answers instead?";
+    return show('turn');
+  }
+  const text = asked.map(({ p, pick }, n) => {
+    const o = p.options[pick];
+    return `${n + 1}. ${p.say} -> ${o ? o.text + (o.small ? ` (${o.small})` : '') : "I don't know yet"}`;
+  }).join('\n') || 'I read the whole story.';
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement('textarea');
+    t.value = text; document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    if (!ok) { prompt('Copy this and paste it to your AI:', text); return; }
+  }
+  finished = true; show('turn');
+}
+
+$('unsure').onclick = () => { picks[at] = null; reply = true; show('turn'); };
+$('next').onclick = () => { if (at === last) return finish(); reply = false; at++; show('turn'); };
+$('back').onclick = () => {
+  if (reply) reply = false;
+  else { at--; reply = Boolean(story.pages[at].options) && picks[at] !== undefined; }
+  show('turnback');
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' && !$('next').hidden && at < last) $('next').click();
+  if (e.key === 'ArrowLeft' && !$('back').hidden) $('back').click();
+});
+show();
+</script>
+</body>
+</html>
