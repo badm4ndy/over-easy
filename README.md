@@ -45,4 +45,6 @@ The story runs on your own computer, and Over Easy doesn't send it anywhere else
 
 Free to use, change and share under the [MIT licence](LICENSE).
 
+Its sister is [Teach Me Like I'm a Toddler](https://github.com/badm4ndy/teach-me-like-im-a-toddler), for when you want to understand something instead of decide it.
+
 Made by Mandy LeBaron, also known as [BADM4NDY](https://badm4ndy.com).
